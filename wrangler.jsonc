@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flashback-site",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-16",
+
+  // The website itself (static files are free and don't count against the Worker request limit).
+  // Only /api, clip pages and video/thumbnail URLs run the Worker.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/c/*", "/v/*", "/t/*"]
+  },
+
+  // Videos + thumbnails. Created automatically by "Deploy to Cloudflare".
+  "r2_buckets": [{ "binding": "VIDEOS", "bucket_name": "flashback-videos" }],
+
+  // Clip metadata. Created automatically; tables come from ./migrations.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "flashback-db", "migrations_dir": "migrations" }
+  ],
+
+  "vars": {
+    "SITE_NAME": "My Flashback clips",
+    // Uploads are refused beyond this, so you never drift past R2's free 10 GB.
+    "STORAGE_LIMIT_GB": "9"
+  },
+
+  // Cleans up uploads that were started and never finished.
+  "triggers": { "crons": ["17 3 * * *"] }
+}

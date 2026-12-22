@@ -1,0 +1,27 @@
+{
+  "name": "flashback-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Your own Flashback clip site on Cloudflare (Workers + R2 + D1).",
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "tsc --noEmit",
+    "db:migrations:apply": "wrangler d1 migrations apply DB --remote",
+    "db:migrations:local": "wrangler d1 migrations apply DB --local",
+    "deploy": "npm run db:migrations:apply && wrangler deploy"
+  },
+  "cloudflare": {
+    "bindings": {
+      "OWNER_PASSPHRASE": {
+        "description": "The password **you** will use to sign in to your site and manage clips. Pick something long, for example four random words."
+      }
+    }
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "qrcode-generator": "^1.4.4",
+    "typescript": "latest",
+    "wrangler": "latest"
+  }
+}
